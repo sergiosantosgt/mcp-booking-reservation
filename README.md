@@ -1,1 +1,30 @@
 # mcp-booking-reservation
+
+Servidor MCP que deixa a Claude encontrar e reservar salas, usando a
+[go-reservation-api](https://github.com/sergiosantosgt/go-reservation-api).
+Projeto de estudo do curso [Build an MCP server](https://academy.claude.com/courses/build-an-mcp-server).
+
+Para entender as decisões, leia [ESTRATEGIA.md](ESTRATEGIA.md).
+
+## Usar no Claude Code
+
+1. Em um terminal, suba a API: `go run .` na pasta `go-reservation-api`.
+2. Em outro, abra `claude` na raiz deste repositório e aprove o servidor `rooms`
+   (já configurado no `.mcp.json`). O comando `/mcp` mostra se ele conectou.
+3. Peça: "reserve uma sala para 6 pessoas em 2 de março de 2027 às 14h".
+
+Se a API estiver em outro endereço, defina `ROOMS_API_URL` (padrão: `http://127.0.0.1:8080`).
+
+## Testar
+
+```sh
+uv run pytest
+```
+
+Para chamar as tools você mesmo, com a API no ar:
+
+```sh
+npx @modelcontextprotocol/inspector --protocol-era modern uv run server.py
+```
+
+O Inspector faz chamadas reais: `book_room` grava uma reserva no `data.json` da API.
