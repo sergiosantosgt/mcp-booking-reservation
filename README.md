@@ -13,6 +13,14 @@ Para entender as decisões, leia [ESTRATEGIA.md](ESTRATEGIA.md).
    (já configurado no `.mcp.json`). O comando `/mcp` mostra se ele conectou.
 3. Peça: "reserve uma sala para 6 pessoas em 2 de março de 2027 às 14h".
 
+Para a reunião de equipe (8 pessoas, às 9h, 10h ou 11h), há um prompt pronto. Informe só o dia:
+
+```
+/mcp__rooms__book_team_meeting 2027-03-01
+```
+
+Ele pede uma reserva de verdade, e o servidor não tem tool para cancelar.
+
 Se a API estiver em outro endereço, defina `ROOMS_API_URL` (padrão: `http://127.0.0.1:8080`).
 
 ## Testar

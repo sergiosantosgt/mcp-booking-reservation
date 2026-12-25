@@ -152,5 +152,31 @@ async def book_room(
     }
 
 
+@mcp.resource("rooms://list", mime_type="application/json")
+async def room_list() -> str:
+    """Todas as salas, com ID, nome e capacidade. Não mostra a disponibilidade."""
+    # Roda a cada vez que a pessoa anexa o resource, então a lista vem sempre atual.
+    try:
+        async with api_client() as api:
+            response = await api.get("/rooms")
+        response.raise_for_status()
+    except httpx2.HTTPError as err:
+        # O Claude Code não avisa quando um resource falha: o log ajuda a descobrir.
+        logger.error("room_list: %r", err)
+        raise
+    return response.text
+
+
+@mcp.prompt()
+def book_team_meeting(day: str) -> str:
+    """Reserva a sala da reunião de equipe. Dia no formato AAAA-MM-DD, por exemplo 2027-03-01."""
+    return (
+        f"Encontre uma sala para 8 pessoas em {day}, às 9h. "
+        "Se não houver, tente às 10h e depois às 11h. "
+        'Reserve a primeira que encontrar, com o título "Reunião de equipe", '
+        "e me diga a sala e o horário."
+    )
+
+
 if __name__ == "__main__":
     mcp.run()

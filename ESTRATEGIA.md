@@ -117,11 +117,22 @@ A diferença é **quem decide usar**:
 | Tipo | Quem decide | Exemplo com salas |
 | --- | --- | --- |
 | Tool | A Claude, durante a tarefa | Buscar e reservar |
-| Resource | A pessoa, anexando com `@` | A pauta de um evento |
-| Prompt | A pessoa, escolhendo com `/` | "Reserve a sala da reunião semanal" |
+| Resource | A pessoa, anexando com `@` | A lista de salas (`rooms://list`) |
+| Prompt | A pessoa, escolhendo com `/` | Reservar a reunião de equipe (`book_team_meeting`) |
 
-A disponibilidade muda o dia todo, então é uma tool: cada chamada traz dados novos. Este
-projeto só tem tools; resources e prompts são as lições 8 e 9.
+A disponibilidade muda o dia todo, então é uma tool: cada chamada traz dados novos. A lista
+de salas muda pouco, então é um resource.
+
+### O prompt `book_team_meeting`
+
+O pedido da reunião de equipe é sempre igual; só o dia muda. O prompt guarda o texto e recebe
+o dia como argumento. Ele não chama a API: devolve uma mensagem, que entra na conversa como se
+a pessoa a tivesse digitado, e a Claude então usa as tools.
+
+- Sem valor padrão, `day` é obrigatório.
+- O Claude Code separa os argumentos por espaço: `next Monday` chegaria só como `next`. Por
+  isso a descrição mostra o formato `AAAA-MM-DD`.
+- O prompt não valida a data. Quem valida são as tools, quando a Claude as chama.
 
 ## Diferenças em relação ao curso
 
@@ -133,6 +144,7 @@ projeto só tem tools; resources e prompts são as lições 8 e 9.
 - **`title` opcional.** A nossa API exige um título. Se a pessoa não disser o motivo, vai "Reserva".
 - **API fora do ar não é "talvez".** Quando nem a conexão abre, o pedido não chegou à API,
   então a mensagem afirma que nada foi reservado.
+- **Título no prompt.** O texto pede o título "Reunião de equipe"; sem isso, iria "Reserva".
 - **`uv run server.py`** no `.mcp.json`, em vez do `uvx` da lição, porque o projeto já tem
   suas dependências travadas no `uv.lock`.
 
@@ -152,7 +164,7 @@ primeira existe, o que basta para estudo local:
    Claude por uma sala com projetor. O que muda?
 2. Pare a API e peça uma reserva. A Claude explica bem o problema?
 3. Crie `cancel_booking`. De onde a Claude tiraria o ID da reserva? Que anotação usar?
-4. Crie um prompt para a reunião semanal da sua equipe.
+4. Crie um segundo prompt, `book_room_today`, que recebe a hora. Como descrever o formato do argumento?
 
 ## Lições do curso
 
@@ -163,11 +175,11 @@ primeira existe, o que basta para estudo local:
 5. [Descrições](https://academy.claude.com/courses/build-an-mcp-server/write-a-tool-description): docstrings e `Field`
 6. [Mensagens de erro](https://academy.claude.com/courses/build-an-mcp-server/return-errors-claude-can-act-on): cada `ToolError`
 7. [Tool, resource ou prompt](https://academy.claude.com/courses/build-an-mcp-server/choose-a-tool-a-resource-or-a-prompt)
-8. [Adicionar um resource](https://academy.claude.com/courses/build-an-mcp-server/add-a-resource)
-9. [Adicionar um prompt](https://academy.claude.com/courses/build-an-mcp-server/add-a-prompt)
+8. [Adicionar um resource](https://academy.claude.com/courses/build-an-mcp-server/add-a-resource): `room_list` no `server.py`
+9. [Adicionar um prompt](https://academy.claude.com/courses/build-an-mcp-server/add-a-prompt): `book_team_meeting` no `server.py`
 10. [Dar uma URL ao servidor](https://academy.claude.com/courses/build-an-mcp-server/run-a-server-over-http)
 11. [Login](https://academy.claude.com/courses/build-an-mcp-server/choose-how-people-sign-in)
 12. [Passar dados entre tools](https://academy.claude.com/courses/build-an-mcp-server/keep-state-without-a-session)
 13. [Tools demoradas](https://academy.claude.com/courses/build-an-mcp-server/report-progress-from-a-long-running-tool)
 
-As lições 8 a 13 não foram implementadas aqui.
+As lições 10 a 13 não foram implementadas aqui.

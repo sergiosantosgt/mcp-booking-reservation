@@ -1,4 +1,4 @@
-"""Testa as tools pelo protocolo MCP, com uma API falsa no lugar da real."""
+"""Testa as tools, o resource e o prompt pelo protocolo MCP, com uma API falsa no lugar da real."""
 
 import asyncio
 import json
@@ -15,7 +15,7 @@ ROOMS = [
 ]
 
 
-def call(monkeypatch, handler, tool, **args):
+def use_api(monkeypatch, handler):
     monkeypatch.setattr(
         server,
         "api_client",
@@ -23,6 +23,10 @@ def call(monkeypatch, handler, tool, **args):
             base_url="http://api.test", transport=httpx2.MockTransport(handler)
         ),
     )
+
+
+def call(monkeypatch, handler, tool, **args):
+    use_api(monkeypatch, handler)
 
     async def run():
         async with Client(server.mcp) as client:
@@ -100,3 +104,42 @@ def test_invalid_input_never_reaches_api(monkeypatch, args):
         raise AssertionError("a API não deveria ser chamada")
 
     assert call(monkeypatch, api, "find_available_rooms", **args).is_error
+
+
+def test_room_list_resource(monkeypatch):
+    rooms = list(ROOMS)
+
+    def api(request):
+        assert request.url.path == "/rooms"
+        return httpx2.Response(200, json=rooms)
+
+    use_api(monkeypatch, api)
+
+    async def run():
+        async with Client(server.mcp) as client:
+            listed = (await client.list_resources()).resources
+            first = (await client.read_resource("rooms://list")).contents[0]
+            rooms.append({"id": "new", "name": "New", "capacity": 8})
+            second = (await client.read_resource("rooms://list")).contents[0]
+            return listed, first, second
+
+    listed, first, second = asyncio.run(run())
+    assert [str(r.uri) for r in listed] == ["rooms://list"]
+    assert first.mime_type == "application/json"
+    assert json.loads(first.text) == ROOMS
+    assert json.loads(second.text) == rooms  # cada leitura busca os dados de novo
+
+
+def test_team_meeting_prompt():
+    async def run():
+        async with Client(server.mcp) as client:
+            listed = (await client.list_prompts()).prompts
+            result = await client.get_prompt("book_team_meeting", {"day": "2027-03-01"})
+            return listed, result
+
+    listed, result = asyncio.run(run())
+    assert [p.name for p in listed] == ["book_team_meeting"]
+    assert [(a.name, a.required) for a in listed[0].arguments] == [("day", True)]
+    assert "AAAA-MM-DD" in listed[0].description
+    assert [m.role for m in result.messages] == ["user"]
+    assert "2027-03-01" in result.messages[0].content.text
