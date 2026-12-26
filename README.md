@@ -23,6 +23,24 @@ Ele pede uma reserva de verdade, e o servidor não tem tool para cancelar.
 
 Se a API estiver em outro endereço, defina `ROOMS_API_URL` (padrão: `http://127.0.0.1:8080`).
 
+## Usar por uma URL local
+
+Com a API no ar, suba o servidor em outro terminal e deixe-o aberto:
+
+```sh
+uv run server.py --http
+```
+
+Ele atende em `http://127.0.0.1:8000/mcp`. O `/mcp` no fim é obrigatório. Em um terceiro terminal:
+
+```sh
+claude mcp add --transport http rooms-http http://127.0.0.1:8000/mcp
+claude mcp list
+```
+
+O nome `rooms-http` evita conflito com o `rooms` do `.mcp.json`, que continua em stdio. Não há
+login: não exponha essa porta na rede. Para desfazer: `claude mcp remove rooms-http`.
+
 ## Testar
 
 ```sh

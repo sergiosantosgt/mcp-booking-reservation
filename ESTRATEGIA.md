@@ -134,6 +134,21 @@ a pessoa a tivesse digitado, e a Claude então usa as tools.
   isso a descrição mostra o formato `AAAA-MM-DD`.
 - O prompt não valida a data. Quem valida são as tools, quando a Claude as chama.
 
+## stdio ou HTTP?
+
+As tools, o resource e o prompt são os mesmos. Muda só quem inicia o servidor e como se chega a ele:
+
+| | stdio (padrão) | HTTP (`--http`) |
+| --- | --- | --- |
+| Quem inicia | O Claude Code, um por sessão | Você, uma vez |
+| Endereço | O comando no `.mcp.json` | `http://127.0.0.1:8000/mcp` |
+| Depois de mudar o código | Abrir nova sessão | Reiniciar o servidor e reconectar |
+
+O servidor escuta só em `127.0.0.1`, o padrão do SDK, porque ainda não há login: quem alcançasse
+a URL poderia reservar salas. Para publicar, a ordem do curso é login, depois
+`host="0.0.0.0"` com `allowed_hosts`, e então hospedagem com HTTPS. O aplicativo da Claude
+conecta pela nuvem, então não alcança uma URL local.
+
 ## Diferenças em relação ao curso
 
 - **`MCPServer` no lugar de `FastMCP`.** Aqui o curso é igual; quem difere é o projeto
@@ -145,6 +160,8 @@ a pessoa a tivesse digitado, e a Claude então usa as tools.
 - **API fora do ar não é "talvez".** Quando nem a conexão abre, o pedido não chegou à API,
   então a mensagem afirma que nada foi reservado.
 - **Título no prompt.** O texto pede o título "Reunião de equipe"; sem isso, iria "Reserva".
+- **Opção `--http`.** O curso troca o transporte direto no `mcp.run()`. Aqui o stdio continua
+  sendo o padrão, para o `.mcp.json` não parar de funcionar.
 - **`uv run server.py`** no `.mcp.json`, em vez do `uvx` da lição, porque o projeto já tem
   suas dependências travadas no `uv.lock`.
 
@@ -177,9 +194,9 @@ primeira existe, o que basta para estudo local:
 7. [Tool, resource ou prompt](https://academy.claude.com/courses/build-an-mcp-server/choose-a-tool-a-resource-or-a-prompt)
 8. [Adicionar um resource](https://academy.claude.com/courses/build-an-mcp-server/add-a-resource): `room_list` no `server.py`
 9. [Adicionar um prompt](https://academy.claude.com/courses/build-an-mcp-server/add-a-prompt): `book_team_meeting` no `server.py`
-10. [Dar uma URL ao servidor](https://academy.claude.com/courses/build-an-mcp-server/run-a-server-over-http)
+10. [Dar uma URL ao servidor](https://academy.claude.com/courses/build-an-mcp-server/run-a-server-over-http): opção `--http` no `server.py`, só local
 11. [Login](https://academy.claude.com/courses/build-an-mcp-server/choose-how-people-sign-in)
 12. [Passar dados entre tools](https://academy.claude.com/courses/build-an-mcp-server/keep-state-without-a-session)
 13. [Tools demoradas](https://academy.claude.com/courses/build-an-mcp-server/report-progress-from-a-long-running-tool)
 
-As lições 10 a 13 não foram implementadas aqui.
+As lições 11 a 13, e a hospedagem pública da 10, não foram implementadas aqui.

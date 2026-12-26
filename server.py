@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import os
+import sys
 from datetime import date
 from typing import Annotated, Any
 
@@ -179,4 +180,6 @@ def book_team_meeting(day: str) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run()
+    # Sem opção, stdio: o Claude Code inicia o servidor (.mcp.json).
+    # Com --http, o servidor fica no ar em http://127.0.0.1:8000/mcp, só para este computador.
+    mcp.run(transport="streamable-http" if "--http" in sys.argv[1:] else "stdio")
